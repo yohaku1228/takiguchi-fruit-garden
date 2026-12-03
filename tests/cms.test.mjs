@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {cookie,authorized,password} from '../lib/auth.js';
+import {cookie,authorized,password,loginChallenge,csrfToken,trustedMutation} from '../lib/auth.js';
 import {onRequest,validPath} from '../functions/api/cms.js';
 import {onRequest as admin} from '../functions/admin/[[path]].js';
 const env={ADMIN_PASSWORD:'unit-test-password-only',SESSION_SECRET:'unit-test-secret-32-characters-long',GITHUB_TOKEN:'mock-not-a-real-token'};
@@ -13,8 +13,17 @@ test('signed sessions, tampering, logout/password change',async()=>{
 test('public callers cannot read or write CMS',async()=>{for(const method of ['GET','PUT']){const r=await onRequest({env,request:new Request(url+'/api/cms?path=content/site.json',{method})});assert.equal(r.status,401)}});
 test('admin login and CSRF rejection',async()=>{
  assert.equal((await admin({env,request:new Request(url+'/admin/')})).status,200);
- const req=new Request(url+'/admin/login',{method:'POST',headers:{origin:'https://evil.example'},body:'password=x'});assert.equal((await admin({env,request:req})).status,403);
- const login=new Request(url+'/admin/login',{method:'POST',headers:{origin:url},body:'password='+env.ADMIN_PASSWORD});const result=await admin({env,request:login});assert.equal(result.status,303);assert.match(result.headers.get('set-cookie'),/HttpOnly/);
+ const challenge=await loginChallenge(env);const csrfCookie=challenge.cookie.split(';')[0];
+ const req=new Request(url+'/admin/login',{method:'POST',headers:{origin:'https://evil.example',cookie:csrfCookie},body:new URLSearchParams({password:env.ADMIN_PASSWORD,csrf:challenge.token})});assert.equal((await admin({env,request:req})).status,401);
+ for(const origin of [url,'null']){const login=new Request(url+'/admin/login',{method:'POST',headers:{origin,cookie:csrfCookie},body:new URLSearchParams({password:env.ADMIN_PASSWORD,csrf:challenge.token})});const result=await admin({env,request:login});assert.equal(result.status,303);assert.match(result.headers.get('set-cookie'),/HttpOnly/)}
+ const missing=new Request(url+'/admin/login',{method:'POST',headers:{origin:'null',cookie:csrfCookie},body:new URLSearchParams({password:env.ADMIN_PASSWORD})});assert.equal((await admin({env,request:missing})).status,401);
+});
+
+test('opaque-origin requests require session-bound CSRF proof',async()=>{
+ const c=(await cookie(env)).split(';')[0];const req=new Request(url,{headers:{cookie:c,origin:'null'}});const token=await csrfToken(req,env);
+ assert.equal(await trustedMutation(req,env),false);assert.equal(await trustedMutation(req,env,token),true);
+ assert.equal(await trustedMutation(new Request(url,{headers:{cookie:c,origin:'https://evil.example'}}),env,token),false);
+ const other=(await cookie(env)).split(';')[0];assert.equal(await trustedMutation(new Request(url,{headers:{cookie:other,origin:'null'}}),env,token),false);
 });
 test('paths are confined to approved content/image files',()=>{assert.equal(validPath('content/posts/2026-12-04-note.json'),true);for(const p of ['../password','content/../site.json','assets/uploads/a.svg','package.json','content/posts/x/y.json'])assert.equal(validPath(p),false)});
 test('save UTF-8, optimistic concurrency, invalid image, CSRF',async()=>{

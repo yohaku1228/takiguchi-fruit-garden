@@ -1,4 +1,4 @@
-import {headers,authorized,sameOrigin} from '../../lib/auth.js';
+import {headers,authorized,trustedMutation} from '../../lib/auth.js';
 const json=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:{...headers,'Content-Type':'application/json'}});
 export function validPath(path){return ['content/site.json','content/products.json'].includes(path)||/^content\/posts\/[a-z0-9-]{1,100}\.json$/.test(path)||/^assets\/uploads\/[a-z0-9-]+\.(jpg|png|webp)$/.test(path)}
 const bytes64=s=>btoa(unescape(encodeURIComponent(s)));
@@ -16,7 +16,7 @@ export async function onRequest({request,env}){
    const r=await api(path+'?ref='+encodeURIComponent(branch));if(!r.ok)return json({error:'保存内容を取得できません。'},r.status===404?404:502);const data=await r.json();const content=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(data.content.replace(/\s/g,'')),c=>c.charCodeAt(0))));return json({content,sha:data.sha});
   }
   if(request.method!=='PUT')return json({error:'Method not allowed'},405);
-  if(!sameOrigin(request))return json({error:'Forbidden'},403);
+  if(!await trustedMutation(request,env))return json({error:'ログイン画面を開き直してください。入力内容は画面に残っています。'},403);
   if(!request.headers.get('content-type')?.startsWith('application/json'))return json({error:'JSON required'},415);
   // Bound streamed bodies, including chunked transfers.
   let size=0;const chunks=[];for await(const chunk of request.body){size+=chunk.byteLength;if(size>7500000)return json({error:'写真は5MB以下にしてください。'},413);chunks.push(chunk)}

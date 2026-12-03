@@ -2,7 +2,7 @@
 let view='home',state=null,path='',sha=null,dirty=false,busy=false;
 const fields=document.querySelector('#fields'),message=document.querySelector('#message'),form=document.querySelector('#editor');
 const say=(s,error=false)=>{message.textContent=s;message.classList.toggle('error',error)};
-async function api(url,options={}){const r=await fetch('/api/cms'+url,options);const d=await r.json();if(!r.ok)throw Error(d.error||'通信できませんでした。');return d}
+async function api(url,options={}){options.headers={...options.headers,'X-TFG-CSRF':document.querySelector('meta[name=tfg-csrf]')?.content||''};const r=await fetch('/api/cms'+url,options);const d=await r.json();if(!r.ok)throw Error(d.error||'通信できませんでした。');return d}
 const saveData=(p,content,s)=>api('',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p,content,sha:s})});
 function field(parent,title,key,value,type='text'){
  const label=document.createElement('label');label.textContent=title;
