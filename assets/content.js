@@ -7,7 +7,8 @@
   text(document.querySelector('.tfg-hero-copy .tfg-kicker'),s.kicker);
   const h=document.querySelector('.tfg-hero-copy h1');if(h){h.replaceChildren();String(s.headline).split('\n').forEach(line=>{const span=document.createElement('span');span.textContent=line;h.append(span)})}
   text(document.querySelector('.tfg-hero-copy>p:not(.tfg-kicker)'),s.intro);text(document.querySelector('.tfg-note>p'),s.notice);
-  const img=document.querySelector('.tfg-hero-photo>img:first-child');if(img&&imageURL(s.hero_image)){img.src=imageURL(s.hero_image);img.alt='タキグチフルーツガーデンの旬の果実'}
+  const seasonal=/mode-(cherry|peach|grape|pear)\.html$/.test(location.pathname);
+  const img=document.querySelector('.tfg-hero-photo>img:first-child');if(!seasonal&&img&&imageURL(s.hero_image)){img.src=imageURL(s.hero_image);img.alt='タキグチフルーツガーデンの旬の果実'}
  }).catch(()=>{});
  get('products.json').then(s=>s.products.forEach(p=>{
   document.querySelectorAll('[data-tfg-product="'+CSS.escape(p.id)+'"]').forEach(card=>{
