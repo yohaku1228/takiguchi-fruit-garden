@@ -1,0 +1,6 @@
+# 本物の値はCloudflareのSecretsまたは.gitignore対象の.dev.varsにのみ設定。
+ADMIN_PASSWORD=replace-with-strong-random-password-at-least-16-characters
+SESSION_SECRET=replace-with-random-secret-at-least-32-characters
+GITHUB_TOKEN=replace-with-repository-scoped-token
+GITHUB_REPO=yohaku1228/takiguchi-demo
+GITHUB_BRANCH=main
