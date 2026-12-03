@@ -19,10 +19,11 @@ await writeFile('dist/_routes.json',JSON.stringify({version:1,include:['/api/*',
 await writeFile('dist/_headers',`/admin/*
   Cache-Control: no-store
   X-Frame-Options: DENY
-  Referrer-Policy: no-referrer
+  Referrer-Policy: same-origin
 /content/*
   Cache-Control: no-cache
 /*
   X-Content-Type-Options: nosniff
 `);
 console.log('Built dist; published articles:',posts.length);
+
