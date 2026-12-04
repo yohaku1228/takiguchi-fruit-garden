@@ -72,14 +72,14 @@
       "image": "/assets/detail-pear.jpg",
       "description": "季節に合わせて、一つひとつ大切に育てた果実をお届けします。",
       "season": "11月上旬〜12月下旬",
-      "status": "予約受付中",
+      "status": "販売中",
       "variants": [
         {
           "id": "54d0ffe7-4509-43e4-9866-90436e10d71a",
           "name": "贈答用（表示見本）",
           "weight": "約1kg　1箱",
           "price": 3500,
-          "status": "予約受付中",
+          "status": "販売中",
           "shipping": "11月上旬〜",
           "variety": "",
           "quantity": "",
