@@ -8,7 +8,7 @@ export async function onRequest({request,env,next}){
  if(!['GET','HEAD'].includes(request.method))return respond({error:'Method not allowed'},405);
  const repo=(env.GITHUB_REPO||'yohaku1228/takiguchi-fruit-garden').trim(),branch=(env.GITHUB_BRANCH||'main').trim();
  if(!env.GITHUB_TOKEN||!/^\w[\w.-]*\/[\w.-]+$/.test(repo))return respond({error:'公開データを取得できません。'},503);
- const get=async file=>fetch('https://api.github.com/repos/'+repo+'/contents/'+file+'?ref='+encodeURIComponent(branch),{headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','User-Agent':'Takiguchi-Public-Content'},cache:'no-store'});
+ const get=async file=>fetch('https://api.github.com/repos/'+repo+'/contents/'+file+'?ref='+encodeURIComponent(branch),{headers:{Authorization:'Bearer '+env.GITHUB_TOKEN,Accept:'application/vnd.github+json','Cache-Control':'no-cache','User-Agent':'Takiguchi-Public-Content'},cache:'no-store'});
  try{
   if(path==='/content/news.json'){
    const cursor=u.searchParams.get('cursor')||'0';if(!/^\d{1,6}$/.test(cursor))return respond({error:'Invalid cursor'},400);
