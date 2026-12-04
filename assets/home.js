@@ -36,8 +36,6 @@ document.addEventListener('DOMContentLoaded', function () {
 });
 
 
-document.addEventListener('DOMContentLoaded',()=>{const button=document.querySelector('.tfg-mode-leaf'),dialog=document.querySelector('.tfg-mode-dialog');if(!button||!dialog)return;button.addEventListener('click',()=>{dialog.showModal();dialog.querySelector('.tfg-mode-pin').focus()});dialog.querySelectorAll('[data-mode]').forEach(b=>b.addEventListener('click',async()=>{const pin=dialog.querySelector('.tfg-mode-pin').value,feedback=dialog.querySelector('.tfg-mode-feedback');if(!/^\d{4}$/.test(pin)){feedback.textContent='4桁の番号を入力してください。';return;}const buttons=dialog.querySelectorAll('[data-mode]');buttons.forEach(x=>x.disabled=true);try{const r=await fetch(dialog.dataset.url,{method:'POST',credentials:'same-origin',body:new URLSearchParams({action:'tfg_change_mode',nonce:dialog.dataset.nonce,pin,mode:b.dataset.mode})});const data=await r.json();feedback.textContent=data.data?.message||'変更できませんでした。';if(data.success){dialog.querySelector('.tfg-mode-pin').value='';location.reload()}}catch(e){feedback.textContent='通信できませんでした。もう一度お試しください。'}finally{buttons.forEach(x=>x.disabled=false)}}));});
-
 /* Gentle scroll motion across the whole orchard site. */
 document.addEventListener('DOMContentLoaded',()=>{
  const reduce=matchMedia('(prefers-reduced-motion: reduce)');

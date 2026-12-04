@@ -38,10 +38,10 @@ export async function onRequest({request,env}){
    if(body.path.includes('/posts/')&&(!body.content.title||typeof body.content.published!=='boolean'||!/^\d{4}-\d{2}-\d{2}$/.test(body.content.date||'')))return json({error:'記事のタイトル・日付を確認してください。'},400);
    content=bytes64(text);
   }
-  const r=await api(body.path,{method:'PUT',body:JSON.stringify({message:(['content/site.json','content/products.json'].includes(body.path)?'[skip ci] ':'')+'農園管理: '+body.path,content,branch,...(body.sha?{sha:body.sha}:{})})});
+  const r=await api(body.path,{method:'PUT',body:JSON.stringify({message:'[skip ci] 農園管理: '+body.path,content,branch,...(body.sha?{sha:body.sha}:{})})});
   if(r.status===409||r.status===422)return json({error:'別の更新があります。入力内容を控えてから読み直してください。上書きはしていません。'},409);
   if(!r.ok)return json({error:'GitHubへ保存できませんでした。入力内容は画面に残っています。'},502);
-  const result=await r.json();if(['content/site.json','content/products.json'].includes(body.path)&&globalThis.caches?.default){await caches.default.delete(new Request(new URL('/'+body.path,request.url).href))}return json({sha:result.content.sha,url:'/'+body.path,commit:result.commit.sha});
+  const result=await r.json();return json({sha:result.content.sha,url:'/'+body.path,commit:result.commit.sha});
  }catch{return json({error:'通信またはデータ形式を確認してください。入力内容は画面に残っています。'},500)}
 }
 

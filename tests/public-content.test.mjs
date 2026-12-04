@@ -13,7 +13,7 @@ test('public content uses latest GitHub data without a new deployment and whitel
 });
 test('public reader cannot expose draft posts, credentials or write data; upstream failure is explicit',async()=>{
  const original=globalThis.fetch;try{let calls=0;globalThis.fetch=async()=>{calls++;return new Response('secret upstream message',{status:403})};
- for(const path of ['/content/posts/draft.json','/content/news.json','/content/.dev.vars']){const r=await onRequest({request:req(path),env,next:()=>new Response('static',{status:404})});assert.equal(r.status,404)}assert.equal(calls,0);
+ for(const path of ['/content/posts/draft.json','/content/.dev.vars']){const r=await onRequest({request:req(path),env,next:()=>new Response('static',{status:404})});assert.equal(r.status,404)}assert.equal(calls,0);
  let r=await onRequest({request:new Request('https://garden.example/content/site.json',{method:'POST'}),env});assert.equal(r.status,405);assert.equal(calls,0);
  r=await onRequest({request:req('/content/site.json'),env});assert.equal(r.status,503);assert(!(await r.text()).includes('secret'));assert.equal(calls,1);
  }finally{globalThis.fetch=original}

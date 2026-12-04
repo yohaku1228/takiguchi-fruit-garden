@@ -46,7 +46,7 @@
       const article=document.createElement('article');article.className='tfg-variant-card';article.dataset.saleStatus=status;
       const img=document.createElement('img');img.src=imageURL(v.image||p.image);img.alt=v.name;img.loading='lazy';article.append(img);
       const body=document.createElement('div');const add=(tag,value,className)=>{const el=document.createElement(tag);el.textContent=value||'';if(className)el.className=className;body.append(el);return el};
-      add('span',status,'tfg-variant-status');add('h3',v.name);
+      add('span',status,'tfg-variant-status');const title=add('h3','');String(v.name).split(/(\s+)/).forEach(part=>{if(!part)return;if(/^\s+$/.test(part))title.append(document.createTextNode(part));else{const chunk=document.createElement('span');chunk.className='tfg-name-part';chunk.textContent=part;title.append(chunk)}});
       const validPrice=Number.isSafeInteger(v.price)&&v.price>=0;
       if(validPrice){const price=add('strong',v.price.toLocaleString('ja-JP')+'円 ');const small=document.createElement('small');small.textContent='（税込・送料別）';price.append(small)}else add('p','価格は準備中です。');
       for(const [key,label] of [['shipping','発送時期'],['storage','保存方法'],['gift','贈答対応']])if(v[key])add('p',label+'：'+v[key],'tfg-variant-info');
@@ -65,16 +65,19 @@
    if(card.matches('main')){let b=card.querySelector('.cms-status');if(!b){b=document.createElement('p');b.className='cms-status';card.querySelector('.tfg-detail-copy')?.append(b)}text(b,p.status)}
   });
  });applyOrderProducts(s.products);document.querySelector('[data-shop-filter][aria-pressed=true]')?.click()}
- let refreshing=false;
- async function refresh(){if(refreshing)return;refreshing=true;try{const [site,products]=await Promise.all([get('site.json'),get('products.json')]);applySite(site);applyProducts(products);document.getElementById('tfg-content-error')?.remove()}catch{let error=document.getElementById('tfg-content-error');if(!error){error=document.createElement('p');error.id='tfg-content-error';error.setAttribute('role','alert');error.className='tfg-service-pending';document.querySelector('.tfg-header')?.after(error)}error.textContent='最新の販売状況を読み込めませんでした。ページを再読み込みしてください。'}finally{refreshing=false}}
+ let refreshing=false,pendingRefresh=false;
+ async function refresh(){if(refreshing){pendingRefresh=true;return}refreshing=true;try{const [site,products]=await Promise.all([get('site.json'),get('products.json')]);applySite(site);applyProducts(products);document.getElementById('tfg-content-error')?.remove()}catch{let error=document.getElementById('tfg-content-error');if(!error){error=document.createElement('p');error.id='tfg-content-error';error.setAttribute('role','alert');error.className='tfg-service-pending';document.querySelector('.tfg-header')?.after(error)}error.textContent='最新の販売状況を読み込めませんでした。ページを再読み込みしてください。'}finally{refreshing=false;if(pendingRefresh){pendingRefresh=false;refresh()}}}
+ if('BroadcastChannel' in window){const updates=new BroadcastChannel('tfg-content-updates');updates.onmessage=()=>{refresh();document.dispatchEvent(new Event('tfg:news-update'))}}
  refresh();window.addEventListener('pageshow',e=>{if(e.persisted)refresh()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
 
  const host=document.querySelector('[data-news]');if(!host)return;
- get('news.json').then(({posts})=>{
+ const getNews=async()=>{let cursor=null;const posts=[];do{const data=await get('news.json'+(cursor?'?cursor='+cursor:''));posts.push(...data.posts);cursor=data.nextCursor}while(cursor);return {posts:[...new Map(posts.map(post=>[post.slug,post])).values()].sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.slug.localeCompare(a.slug))}};
+ let newsBusy=false,newsPending=false;function refreshNews(){if(newsBusy){newsPending=true;return}newsBusy=true;return getNews().then(({posts})=>{
   host.replaceChildren();const slug=new URLSearchParams(location.search).get('article');
   const selected=slug?posts.filter(p=>p.slug===slug):posts.slice(0,host.dataset.news==='home'?3:posts.length);
   if(!selected.length){const p=document.createElement('p');p.textContent=slug?'記事が見つかりません。':'農園からのお知らせは、こちらでお伝えします。';host.append(p);return}
   selected.forEach(p=>{const a=document.createElement('article');a.className='cms-news-card';const date=document.createElement('time');date.textContent=p.date;a.append(date);const h=document.createElement('h3');if(slug)h.textContent=p.title;else{const link=document.createElement('a');link.href=new URL('news.html?article='+encodeURIComponent(p.slug),root);link.textContent=p.title;h.append(link)}a.append(h);if(p.image&&imageURL(p.image)){const img=document.createElement('img');img.src=imageURL(p.image);img.alt=p.title;img.loading='lazy';a.append(img)}const body=document.createElement('p');body.className='cms-news-body';body.textContent=slug?p.body:String(p.body).slice(0,100);a.append(body);host.append(a)});
- }).catch(()=>{host.textContent='お知らせを読み込めませんでした。時間をおいて再度お試しください。'});
+ }).catch(()=>{host.textContent='お知らせを読み込めませんでした。時間をおいて再度お試しください。'}).finally(()=>{newsBusy=false;if(newsPending){newsPending=false;refreshNews()}})}
+ refreshNews();document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshNews()});window.addEventListener('pageshow',e=>{if(e.persisted)refreshNews()});document.addEventListener('tfg:news-update',refreshNews);
 })();
 
