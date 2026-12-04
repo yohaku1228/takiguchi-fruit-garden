@@ -4,7 +4,7 @@ await rm('dist',{recursive:true,force:true});await mkdir('dist',{recursive:true}
 for(const e of await readdir('.',{withFileTypes:true})){
  if(e.isFile()&&e.name.endsWith('.html'))await cp(e.name,'dist/'+e.name);
 }
-for(const d of ['assets','admin'])if(existsSync(d))await cp(d,'dist/'+d,{recursive:true});
+for(const d of ['assets','admin','admin-app'])if(existsSync(d))await cp(d,'dist/'+d,{recursive:true});
 await mkdir('dist/content',{recursive:true});
 for(const name of ['site.json','products.json']){JSON.parse(await readFile('content/'+name,'utf8'));await cp('content/'+name,'dist/content/'+name)}
 const posts=[];
@@ -26,4 +26,5 @@ await writeFile('dist/_headers',`/admin/*
   X-Content-Type-Options: nosniff
 `);
 console.log('Built dist; published articles:',posts.length);
+
 

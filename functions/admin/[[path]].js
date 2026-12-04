@@ -1,7 +1,7 @@
 import {headers,ready,password,cookie,authorized,loginChallenge,validLogin,csrfToken,trustedMutation} from '../../lib/auth.js';
 async function login(env,reason=''){
  const challenge=await loginChallenge(env);
- return new Response(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>農園の管理ページ</title><link rel="stylesheet" href="/assets/cms-admin.css"><main class="login"><p>TAKIGUCHI FRUIT GARDEN</p><h1>農園の管理ページ</h1><p>写真や文章を更新できます。</p><form method="post" action="/admin/login"><input type="hidden" name="csrf" value="${challenge.token}"><label>管理用パスワード<input type="password" name="password" required autocomplete="current-password" maxlength="512"></label>${reason?'<p role="alert">'+reason+'</p>':''}<button>ログイン</button></form><a href="/">公開ページに戻る</a></main>`,{status:reason?401:200,headers:{...headers,'Set-Cookie':challenge.cookie,'Content-Type':'text/html; charset=utf-8'}});
+ return new Response(`<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>農園の管理ページ</title><link rel="manifest" href="/admin-app/manifest.webmanifest"><link rel="apple-touch-icon" sizes="180x180" href="/admin-app/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="農園管理"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#171917"><link rel="stylesheet" href="/assets/cms-admin.css"><main class="login"><p>TAKIGUCHI FRUIT GARDEN</p><h1>農園の管理ページ</h1><p>写真や文章を更新できます。</p><form method="post" action="/admin/login"><input type="hidden" name="csrf" value="${challenge.token}"><label>管理用パスワード<input type="password" name="password" required autocomplete="current-password" maxlength="512"></label>${reason?'<p role="alert">'+reason+'</p>':''}<button>ログイン</button></form><a href="/">公開ページに戻る</a></main>`,{status:reason?401:200,headers:{...headers,'Set-Cookie':challenge.cookie,'Content-Type':'text/html; charset=utf-8'}});
 }
 export async function onRequest({request,env,next}){
  if(!ready(env))return new Response('管理画面の初期設定が必要です。',{status:503,headers});
@@ -26,3 +26,4 @@ export async function onRequest({request,env,next}){
  }
  return new Response(response.body,{status:response.status,headers:h});
 }
+
