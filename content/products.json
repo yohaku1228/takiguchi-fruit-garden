@@ -10,13 +10,25 @@
       "variants": [
         {
           "id": "5da5bdd1-e472-4a13-a93b-6cfef2dde76e",
-          "name": "贈答用（表示見本）",
+          "name": "佐藤錦1kg",
           "weight": "約1kg　1箱",
-          "price": 3500,
+          "price": 7000,
           "status": "今季終了",
           "shipping": "6月中旬〜",
           "variety": "",
           "quantity": "",
+          "storage": "",
+          "gift": ""
+        },
+        {
+          "id": "2b497feb-ad4c-4622-bfa1-5e5a31c39b43",
+          "status": "今季終了",
+          "name": "紅秀峰1kg",
+          "price": 7000,
+          "variety": "",
+          "weight": "",
+          "quantity": "",
+          "shipping": "",
           "storage": "",
           "gift": ""
         }
