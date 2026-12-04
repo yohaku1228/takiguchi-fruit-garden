@@ -34,3 +34,5 @@ html,body{width:100%;max-width:100%;overflow-x:hidden}
 
 .tfg-site .cms-news-body,.preview-body{white-space:pre-wrap!important;word-break:normal;overflow-wrap:break-word;max-width:100%}
 
+.tfg-site .tfg-farm-team h2>span{display:block;white-space:normal;word-break:normal;overflow-wrap:break-word;max-width:100%}
+
