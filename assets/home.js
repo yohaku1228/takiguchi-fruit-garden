@@ -65,4 +65,11 @@ document.addEventListener('DOMContentLoaded',()=>{
  update();
 })();
 
-document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.tfg-unified-fruits').forEach(section=>{const buttons=section.querySelectorAll('[data-shop-filter]');buttons.forEach(button=>button.addEventListener('click',()=>{const available=button.dataset.shopFilter==='available';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;section.querySelectorAll('[data-tfg-product]').forEach(card=>{card.hidden=available&&card.dataset.available!=='1';if(!card.hidden)count++});section.querySelector('.tfg-filter-empty').hidden=count>0}));});});
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.tfg-unified-fruits').forEach(section=>{
+ const buttons=section.querySelectorAll('[data-shop-filter]');
+ const apply=button=>{const available=button.dataset.shopFilter==='available';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;section.querySelectorAll('[data-tfg-product]').forEach(card=>{card.hidden=available&&card.dataset.available!=='1';if(!card.hidden)count++});section.querySelector('.tfg-filter-empty').hidden=count>0};
+ buttons.forEach(button=>button.addEventListener('click',()=>apply(button)));
+ section.querySelector('[data-show-all]')?.addEventListener('click',()=>{const all=section.querySelector('[data-shop-filter=all]');apply(all);all.focus()});
+ apply(section.querySelector('[data-shop-filter][aria-pressed=true]')||buttons[0]);
+});});
+

@@ -4,7 +4,7 @@
       "id": "1",
       "name": "さくらんぼ",
       "image": "/assets/detail-cherry.jpg",
-      "description": "季節に合わせて、一つひとつ大切に育てた果実をお届けします。",
+      "description": "初夏の陽光を浴びて輝く、甘みと酸味のバランスが絶妙な山形の代表果実。",
       "season": "6月中旬〜7月上旬",
       "status": "今季終了",
       "variants": [
@@ -26,7 +26,7 @@
       "id": "2",
       "name": "桃",
       "image": "/assets/detail-peach.jpg",
-      "description": "季節に合わせて、一つひとつ大切に育てた果実をお届けします。",
+      "description": "とろけるような食感と、あふれる果汁。香り高く瑞々しい旬の味わい。",
       "season": "8月上旬〜9月下旬",
       "status": "今季終了",
       "variants": [
@@ -48,7 +48,7 @@
       "id": "3",
       "name": "ぶどう",
       "image": "/assets/detail-grape.jpg",
-      "description": "季節に合わせて、一つひとつ大切に育てた果実をお届けします。",
+      "description": "大粒で張りがあり、口いっぱいに広がる濃厚な甘みと爽やかな香り。",
       "season": "9月下旬〜10月上旬",
       "status": "今季終了",
       "variants": [
@@ -70,7 +70,7 @@
       "id": "4",
       "name": "ラ・フランス",
       "image": "/assets/detail-pear.jpg",
-      "description": "季節に合わせて、一つひとつ大切に育てた果実をお届けします。",
+      "description": "追熟によって生まれる、なめらかな舌触りと芳醇な香りの西洋梨。",
       "season": "11月上旬〜12月下旬",
       "status": "販売中",
       "variants": [
