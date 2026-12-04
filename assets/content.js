@@ -4,11 +4,13 @@
  const get=async path=>{const r=await fetch(new URL('content/'+path,root),{cache:'no-cache'});if(!r.ok)throw Error(r.status);return r.json()};
  const text=(el,value)=>{if(el)el.textContent=value||''};
  get('site.json').then(s=>{
+  window.tfgApplyTheme?.(s.theme||'normal');
   text(document.querySelector('.tfg-hero-copy .tfg-kicker'),s.kicker);
   const h=document.querySelector('.tfg-hero-copy h1');if(h){h.replaceChildren();String(s.headline).split('\n').forEach(line=>{const span=document.createElement('span');span.textContent=line;h.append(span)})}
   text(document.querySelector('.tfg-hero-copy>p:not(.tfg-kicker)'),s.intro);text(document.querySelector('.tfg-note>p'),s.notice);
-  const seasonal=/mode-(cherry|peach|grape|pear)\.html$/.test(location.pathname);
-  const img=document.querySelector('.tfg-hero-photo>img:first-child');if(!seasonal&&img&&imageURL(s.hero_image)){img.src=imageURL(s.hero_image);img.alt='タキグチフルーツガーデンの旬の果実'}
+  const mode=document.documentElement.dataset.theme;
+  const hero=['cherry','peach','grape','pear'].includes(mode)?'/assets/gift-'+mode+'.jpg':s.hero_image;
+  const img=document.querySelector('.tfg-hero-photo>img:first-child');if(img&&imageURL(hero)){img.src=imageURL(hero);img.alt='タキグチフルーツガーデンの旬の果実'}
  }).catch(()=>{});
  get('products.json').then(s=>s.products.forEach(p=>{
   document.querySelectorAll('[data-tfg-product="'+CSS.escape(p.id)+'"]').forEach(card=>{

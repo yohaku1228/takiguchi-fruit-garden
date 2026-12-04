@@ -29,6 +29,7 @@ export async function onRequest({request,env}){
    const b=atob(body.base64),ext=body.path.split('.').pop();const valid=ext==='jpg'?b.startsWith('\xff\xd8\xff'):ext==='png'?b.startsWith('\x89PNG\r\n\x1a\n'):b.startsWith('RIFF')&&b.slice(8,12)==='WEBP';if(!valid)return json({error:'JPEG・PNG・WebPの写真を選んでください。'},400);content=body.base64;
   }else{
    if(typeof body.content!=='object'||!body.content)return json({error:'内容が不正です。'},400);
+   if(body.path==='content/site.json'&&body.content.theme!==undefined&&!['normal','gorgeous','cherry','peach','grape','pear'].includes(body.content.theme))return json({error:'デザインの選択を確認してください。'},400);
    const text=JSON.stringify(body.content,null,2);if(text.length>200000)return json({error:'文章が長すぎます。'},413);
    if(body.path.includes('/posts/')&&(!body.content.title||typeof body.content.published!=='boolean'||!/^\d{4}-\d{2}-\d{2}$/.test(body.content.date||'')))return json({error:'記事のタイトル・日付を確認してください。'},400);
    content=bytes64(text);
