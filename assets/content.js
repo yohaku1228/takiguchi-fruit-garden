@@ -23,6 +23,19 @@
    const photo=card.querySelector('.tfg-card-art img,.tfg-detail-photo img');if(photo&&imageURL(p.image)){photo.src=imageURL(p.image);photo.alt=p.name}
    const bg=card.querySelector('.tfg-product-photo');if(bg&&imageURL(p.image))bg.style.backgroundImage='url("'+imageURL(p.image)+'")';
    if(card.matches('.tfg-product-card')&&!badge){const b=document.createElement('p');b.className='tfg-stock-badge';text(b,p.status);card.querySelector('.tfg-product-body').prepend(b)}
+   if(card.matches('main')&&Array.isArray(p.variants)){
+    card.querySelector('.tfg-product-specs')?.remove();
+    const host=card.querySelector('.tfg-variant-cards');if(host){host.replaceChildren();
+     if(!p.variants.length){const empty=document.createElement('p');empty.textContent='商品の規格・価格は準備中です。';host.append(empty)}
+     p.variants.forEach(v=>{const article=document.createElement('article');article.className='tfg-variant-card';
+      const img=document.createElement('img');img.src=imageURL(v.image||p.image);img.alt=v.name;img.loading='lazy';article.append(img);
+      const body=document.createElement('div');const add=(tag,value,className)=>{const el=document.createElement(tag);el.textContent=value||'';if(className)el.className=className;body.append(el);return el};
+      add('span',v.status||p.status,'tfg-variant-status');add('h3',v.name);if(v.variety)add('p','品種：'+v.variety);add('p',[v.weight,v.quantity].filter(Boolean).join('　'));
+      if(Number.isSafeInteger(v.price)&&v.price>=0){const price=add('strong',v.price.toLocaleString('ja-JP')+'円 ');const small=document.createElement('small');small.textContent='（税込・送料別）';price.append(small)}else add('p','価格は準備中です。');
+      for(const [key,label] of [['shipping','発送時期'],['storage','保存方法'],['gift','贈答対応']])if(v[key])add('p',label+'：'+v[key],'tfg-variant-info');
+      add('span',['販売中','予約受付中'].includes(v.status||p.status)?'オンライン注文は受付準備中です':v.status||p.status,'tfg-unavailable');article.append(body);host.append(article)});
+    }
+   }
    if(card.matches('main')){let b=card.querySelector('.cms-status');if(!b){b=document.createElement('p');b.className='cms-status';card.querySelector('.tfg-detail-copy')?.append(b)}text(b,p.status)}
   });
  })).catch(()=>{});
@@ -34,3 +47,4 @@
   selected.forEach(p=>{const a=document.createElement('article');a.className='cms-news-card';const date=document.createElement('time');date.textContent=p.date;a.append(date);const h=document.createElement('h3');if(slug)h.textContent=p.title;else{const link=document.createElement('a');link.href=new URL('news.html?article='+encodeURIComponent(p.slug),root);link.textContent=p.title;h.append(link)}a.append(h);if(p.image&&imageURL(p.image)){const img=document.createElement('img');img.src=imageURL(p.image);img.alt=p.title;img.loading='lazy';a.append(img)}const body=document.createElement('p');body.className='cms-news-body';body.textContent=slug?p.body:String(p.body).slice(0,100);a.append(body);host.append(a)});
  }).catch(()=>{host.textContent='お知らせを読み込めませんでした。時間をおいて再度お試しください。'});
 })();
+

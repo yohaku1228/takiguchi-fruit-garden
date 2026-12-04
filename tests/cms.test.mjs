@@ -36,3 +36,14 @@ test('save UTF-8, optimistic concurrency, invalid image, CSRF',async()=>{
  const bad=new Request(url+'/api/cms',{method:'PUT',headers:{cookie:c,origin:'https://evil.example'}});assert.equal((await onRequest({env,request:bad})).status,403);
  }finally{globalThis.fetch=original}
 });
+test('product variants accept integer yen and reject malformed prices before GitHub writes',async()=>{
+ const c=(await cookie(env)).split(';')[0];const original=globalThis.fetch;let writes=0;
+ const base={products:[{id:'1',name:'さくらんぼ',status:'販売中',variants:[{name:'500g',price:3500,status:'販売中'},{name:'1kg',price:6000,status:'予約受付中'}]}]};
+ const req=content=>new Request(url+'/api/cms',{method:'PUT',headers:{cookie:c,origin:url,'Content-Type':'application/json'},body:JSON.stringify({path:'content/products.json',sha:'old',content})});
+ try{globalThis.fetch=async(u,options)=>{writes++;const data=JSON.parse(Buffer.from(JSON.parse(options.body).content,'base64').toString());assert.equal(data.products[0].variants[1].price,6000);return Response.json({content:{sha:'new'},commit:{sha:'commit'}})};
+ assert.equal((await onRequest({env,request:req(base)})).status,200);assert.equal(writes,1);
+ for(const price of [-1,3.5,'3500',null,100000000]){const data=structuredClone(base);data.products[0].variants[0].price=price;assert.equal((await onRequest({env,request:req(data)})).status,400)}
+ const data=structuredClone(base);data.products[0].variants[0].name='';assert.equal((await onRequest({env,request:req(data)})).status,400);assert.equal(writes,1);
+ }finally{globalThis.fetch=original}
+});
+
