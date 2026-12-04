@@ -4,6 +4,13 @@ const fields=document.querySelector('#fields'),message=document.querySelector('#
 const say=(s,error=false)=>{message.textContent=s;message.classList.toggle('error',error)};
 async function api(url,options={}){options.headers={...options.headers,'X-TFG-CSRF':document.querySelector('meta[name=tfg-csrf]')?.content||''};const r=await fetch('/api/cms'+url,options);const d=await r.json();if(!r.ok)throw Error(d.error||'通信できませんでした。');return d}
 const saveData=(p,content,s)=>api('',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({path:p,content,sha:s})});
+async function confirmPublic(p,expected){
+ for(let attempt=0;attempt<20;attempt++){
+  try{const r=await fetch('/'+p+'?confirm='+Date.now(),{cache:'no-store'});if(r.ok&&r.headers.get('X-Content-SHA')===expected)return true}catch{}
+  await new Promise(resolve=>setTimeout(resolve,1500));
+ }
+ return false;
+}
 function field(parent,title,key,value,type='text'){
  const label=document.createElement('label');label.textContent=title;
  const input=type==='textarea'?document.createElement('textarea'):type==='select'?document.createElement('select'):document.createElement('input');
@@ -46,7 +53,7 @@ async function render(next){if(dirty&&!confirm('保存していない内容が�
  state.products.forEach((product,i)=>{const o=document.createElement('option');o.value=i;o.textContent=product.name;choose.append(o);const p=panel(product.name);p.dataset.productIndex=i;p.hidden=i!==0;
  const common=document.createElement('div');common.dataset.productFields='';p.append(common);
  field(common,'商品名','name',product.name);field(common,'果物全体の販売状況','status',product.status,'select');field(common,'販売時期','season',product.season);photo(common,'image',product.image);field(common,'紹介文','description',product.description,'textarea');
- const h=document.createElement('h3');h.textContent='販売する規格・価格';p.append(h);const hint=document.createElement('p');hint.className='hint';hint.textContent='500g・1kgなどを別々に登録できます。価格は税込の円単位で入力してください。送料は含みません。トップの商品一覧には「果物全体の販売状況」が表示されます。';p.append(hint);
+ const h=document.createElement('h3');h.textContent='販売する規格・価格';p.append(h);const hint=document.createElement('p');hint.className='hint';hint.textContent='500g・1kgなどを別々に登録できます。価格は税込の円単位で入力してください。送料は含みません。トップの商品一覧には「果物全体の販売状況」が表示されます。果物全体を「今季終了」「販売準備中」にすると規格側にも優先して適用されます。';p.append(hint);
  const list=document.createElement('div');list.dataset.variants='';p.append(list);variants[i].forEach(v=>variantForm(list,v));
  const add=document.createElement('button');add.type='button';add.textContent='＋ 規格を追加（500g・1kgなど）';add.addEventListener('click',()=>{if(list.children.length>=100){say('規格は果物ごとに100件まで登録できます。',true);return}const row=variantForm(list,{id:crypto.randomUUID(),status:'販売準備中'});dirty=true;row.querySelector('input').focus()});p.append(add)});
  choose.addEventListener('change',()=>fields.querySelectorAll('[data-product-index]').forEach(p=>p.hidden=p.dataset.productIndex!==choose.value))}
@@ -57,7 +64,7 @@ async function render(next){if(dirty&&!confirm('保存していない内容が�
  }catch(e){say(e.message,true)}finally{document.querySelectorAll('[data-view]').forEach(b=>b.disabled=false)}}
 function collect(parent){const d={};parent.querySelectorAll('[data-key]').forEach(e=>d[e.dataset.key]=e.type==='checkbox'?e.checked:e.value);return d}
 form.addEventListener('invalid',e=>{const p=e.target.closest('[data-product-index]');if(p){fields.querySelector('select').value=p.dataset.productIndex;fields.querySelectorAll('[data-product-index]').forEach(x=>x.hidden=x!==p)}},true);
-form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const button=document.querySelector('#save');button.disabled=true;try{let content;if(view==='products'){content={...state,products:state.products.map((v,i)=>{const panel=fields.querySelector('[data-product-index="'+i+'"]');const variants=[...panel.querySelectorAll('[data-variant]')].map(row=>{const data=collect(row);if(!data.name.trim()||!/^\d+$/.test(data.price)||!Number.isSafeInteger(Number(data.price))||Number(data.price)>99999999)throw Error(v.name+'：規格名と0円以上の整数の税込価格を入力してください。');return {...row._original,...data,price:Number(data.price)}});return {...v,...collect(panel.querySelector('[data-product-fields]')),variants}})}}else content={...state,...collect(fields)};if(view==='posts'&&!content.title.trim())throw Error('タイトルを入力してください。');say('GitHubに保存しています…');const r=await saveData(path,content,sha);state=content;sha=r.sha;dirty=false;say('保存できました。公開サイトを更新中です。Cloudflareの反映が終わってから「公開ページを見る」で確認してください。')}catch(e){say(e.message,true)}finally{busy=false;button.disabled=false}});
+form.addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const button=document.querySelector('#save');button.disabled=true;try{let content;if(view==='products'){content={...state,products:state.products.map((v,i)=>{const panel=fields.querySelector('[data-product-index="'+i+'"]');const variants=[...panel.querySelectorAll('[data-variant]')].map(row=>{const data=collect(row);if(!data.name.trim()||!/^\d+$/.test(data.price)||!Number.isSafeInteger(Number(data.price))||Number(data.price)>99999999)throw Error(v.name+'：規格名と0円以上の整数の税込価格を入力してください。');return {...row._original,...data,price:Number(data.price)}});return {...v,...collect(panel.querySelector('[data-product-fields]')),variants}})}}else content={...state,...collect(fields)};if(view==='posts'&&!content.title.trim())throw Error('タイトルを入力してください。');say('GitHubに保存しています…');const r=await saveData(path,content,sha);state=content;sha=r.sha;dirty=false;if(['content/site.json','content/products.json'].includes(path)){say('保存しました。公開ページへの反映を確認しています…');const confirmed=await confirmPublic(path,sha);say(confirmed?'保存して公開ページへの反映を確認しました。「公開ページを見る」で確認できます。':'GitHubへの保存は完了しましたが、公開反映を確認できませんでした。再保存せず、少し待って公開ページを再読み込みしてください。',!confirmed)}else say('保存できました。記事と新しい写真の公開処理を開始しました。反映には少し時間がかかります。')}catch(e){say(e.message,true)}finally{busy=false;button.disabled=false}});
 document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{if(!busy)render(b.dataset.view)}));window.addEventListener('beforeunload',e=>{if(dirty||busy){e.preventDefault();e.returnValue=''}});render('design');
 })();
 

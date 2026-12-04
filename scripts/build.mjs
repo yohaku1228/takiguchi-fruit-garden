@@ -15,7 +15,7 @@ for(const name of await readdir('content/posts'))if(name.endsWith('.json')){
 posts.sort((a,b)=>String(b.date).localeCompare(String(a.date))||a.slug.localeCompare(b.slug));
 await writeFile('dist/content/news.json',JSON.stringify({posts}));
 // Content stays private until an editor publishes it. Build output never contains drafts.
-await writeFile('dist/_routes.json',JSON.stringify({version:1,include:['/api/*','/admin','/admin/*'],exclude:[]}));
+await writeFile('dist/_routes.json',JSON.stringify({version:1,include:['/api/*','/admin','/admin/*','/content/*'],exclude:[]}));
 await writeFile('dist/_headers',`/admin/*
   Cache-Control: no-store
   X-Frame-Options: DENY
