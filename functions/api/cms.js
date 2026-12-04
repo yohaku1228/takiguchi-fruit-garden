@@ -32,7 +32,7 @@ export async function onRequest({request,env}){
    if(body.path==='content/site.json'&&body.content.theme!==undefined&&!['normal','gorgeous','cherry','peach','grape','pear'].includes(body.content.theme))return json({error:'デザインの選択を確認してください。'},400);
    if(body.path==='content/products.json'){
     const products=body.content.products;
-    if(!Array.isArray(products)||products.length>100||products.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!p.name.trim()||!['販売中','予約受付中','販売準備中','今季終了'].includes(p.status)||p.variants!==undefined&&(!Array.isArray(p.variants)||p.variants.length>100||p.variants.some(v=>!v||typeof v.name!=='string'||!v.name.trim()||!Number.isSafeInteger(v.price)||v.price<0||v.price>99999999||!['販売中','予約受付中','販売準備中','今季終了'].includes(v.status)))))return json({error:'商品名・規格名・税込価格（0円以上の整数）・販売状況を確認してください。'},400);
+    if(!Array.isArray(products)||products.length>100||products.some(p=>!p||typeof p.id!=='string'||typeof p.name!=='string'||!p.name.trim()||!['販売中','予約受付中','販売準備中','今季終了'].includes(p.status)||p.variants!==undefined&&(!Array.isArray(p.variants)||p.variants.length>100||p.variants.some(v=>!v||typeof v.name!=='string'||!v.name.trim()||!Number.isSafeInteger(v.price)||v.price<0||v.price>99999999||!['販売中','予約受付中','販売準備中','今季終了'].includes(v.status)))))return json({error:'果物名・商品名・税込価格（0円以上の整数）・販売状況を確認してください。'},400);
    }
    const text=JSON.stringify(body.content,null,2);if(text.length>200000)return json({error:'文章が長すぎます。'},413);
    if(body.path.includes('/posts/')&&(!body.content.title||typeof body.content.published!=='boolean'||!/^\d{4}-\d{2}-\d{2}$/.test(body.content.date||'')))return json({error:'記事のタイトル・日付を確認してください。'},400);

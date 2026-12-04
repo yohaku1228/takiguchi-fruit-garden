@@ -16,7 +16,7 @@
   const host=document.querySelector('[data-order-products]');if(!host)return;
   const previous=Object.fromEntries([...host.querySelectorAll('input[name]')].map(input=>[input.name,input.value]));host.replaceChildren();let count=0;
   products.forEach(p=>(p.variants||[]).forEach((v,i)=>{const status=['今季終了','販売準備中'].includes(p.status)?p.status:v.status||p.status;if(!['販売中','予約受付中'].includes(status)||!Number.isSafeInteger(v.price)||v.price<0)return;count++;
-   const label=document.createElement('label');label.className='tfg-order-line';const info=document.createElement('span');const name=document.createElement('b');name.textContent=p.name+' ／ '+v.name;const size=document.createElement('small');size.textContent=[v.weight,v.quantity,status].filter(Boolean).join(' ／ ');const price=document.createElement('small');price.textContent=v.price.toLocaleString('ja-JP')+'円（税込・送料別）';info.append(name,size,price);
+   const label=document.createElement('label');label.className='tfg-order-line';const info=document.createElement('span');const name=document.createElement('b');name.textContent=p.name+' ／ '+v.name;const size=document.createElement('small');size.textContent=status;const price=document.createElement('small');price.textContent=v.price.toLocaleString('ja-JP')+'円（税込・送料別）';info.append(name,size,price);
    const quantity=document.createElement('span');quantity.className='tfg-qty';const input=document.createElement('input');input.type='number';input.min=0;input.max=30;input.step=1;input.inputMode='numeric';input.name='qty['+p.id+':'+(v.id||i)+']';input.value=previous[input.name]||'0';input.dataset.price=v.price;input.setAttribute('aria-label',p.name+' '+v.name+'の数量');quantity.append(input,document.createTextNode('点'));label.append(info,quantity);host.append(label)
   }));if(!count){const empty=document.createElement('p');empty.textContent='現在販売中の果物はありません。次の旬までお待ちください。';host.append(empty)}host.closest('form')?.dispatchEvent(new Event('input',{bubbles:true}));
  }
@@ -32,13 +32,13 @@
    const bg=card.querySelector('.tfg-product-photo');if(bg&&imageURL(p.image))bg.style.backgroundImage='url("'+imageURL(p.image)+'")';
    if(card.matches('.tfg-product-card')&&!badge){const b=document.createElement('p');b.className='tfg-stock-badge';b.classList.toggle('tfg-stock-open',open);text(b,p.status);card.querySelector('.tfg-product-body').prepend(b)}
    if(card.matches('.tfg-product-card')&&Array.isArray(p.variants)){
-    const specs=card.querySelector('.tfg-category-specs');if(specs){specs.replaceChildren();const names=document.createElement('span');names.textContent=p.variants.length?p.variants.map(v=>v.name).join(' ／ '):'規格は準備中です';const price=document.createElement('strong');const prices=p.variants.map(v=>v.price).filter(n=>Number.isSafeInteger(n)&&n>=0);if(prices.length){const tax=document.createElement('small');tax.textContent='税込';const amount=document.createElement('span');amount.className='tfg-category-amount';amount.textContent=Math.min(...prices).toLocaleString('ja-JP')+'円'+(new Set(prices).size>1?'〜':'');const shipping=document.createElement('small');shipping.textContent='（送料別）';price.append(tax,amount,shipping)}else price.textContent='価格は準備中です';specs.append(names,price)}
+    const specs=card.querySelector('.tfg-category-specs');if(specs){specs.replaceChildren();const names=document.createElement('span');names.textContent=p.variants.length?p.variants.map(v=>v.name).join(' ／ '):'商品は準備中です';const price=document.createElement('strong');const prices=p.variants.map(v=>v.price).filter(n=>Number.isSafeInteger(n)&&n>=0);if(prices.length){const tax=document.createElement('small');tax.textContent='税込';const amount=document.createElement('span');amount.className='tfg-category-amount';amount.textContent=Math.min(...prices).toLocaleString('ja-JP')+'円'+(new Set(prices).size>1?'〜':'');const shipping=document.createElement('small');shipping.textContent='（送料別）';price.append(tax,amount,shipping)}else price.textContent='価格は準備中です';specs.append(names,price)}
     const link=card.querySelector('.tfg-product-body>a');if(link)link.textContent=p.name+'の詳細・価格を見る →';
    }
    if(card.matches('main')&&Array.isArray(p.variants)){
     card.querySelector('.tfg-product-specs')?.remove();
     const host=card.querySelector('.tfg-variant-cards');if(host){host.replaceChildren();
-     if(!p.variants.length){const empty=document.createElement('p');empty.textContent='商品の規格・価格は準備中です。';host.append(empty)}
+     if(!p.variants.length){const empty=document.createElement('p');empty.textContent='商品・価格は準備中です。';host.append(empty)}
      const selectedKey=host.dataset.selectedKey||'';
      const choices=[];
      p.variants.forEach((v,index)=>{
@@ -46,19 +46,19 @@
       const article=document.createElement('article');article.className='tfg-variant-card';article.dataset.saleStatus=status;
       const img=document.createElement('img');img.src=imageURL(v.image||p.image);img.alt=v.name;img.loading='lazy';article.append(img);
       const body=document.createElement('div');const add=(tag,value,className)=>{const el=document.createElement(tag);el.textContent=value||'';if(className)el.className=className;body.append(el);return el};
-      add('span',status,'tfg-variant-status');add('h3',v.name);if(v.variety)add('p','品種：'+v.variety);const size=[v.weight,v.quantity].filter(Boolean).join('　');add('p',size);
+      add('span',status,'tfg-variant-status');add('h3',v.name);
       const validPrice=Number.isSafeInteger(v.price)&&v.price>=0;
       if(validPrice){const price=add('strong',v.price.toLocaleString('ja-JP')+'円 ');const small=document.createElement('small');small.textContent='（税込・送料別）';price.append(small)}else add('p','価格は準備中です。');
       for(const [key,label] of [['shipping','発送時期'],['storage','保存方法'],['gift','贈答対応']])if(v[key])add('p',label+'：'+v[key],'tfg-variant-info');
       const canSelect=['販売中','予約受付中'].includes(status)&&validPrice;
       const label=document.createElement('label');label.className='tfg-variant-choice'+(canSelect?'':' is-disabled');const radio=document.createElement('input');radio.type='radio';radio.name='product-variant-'+p.id;radio.value=v.id||String(index);radio.disabled=!canSelect;radio.checked=canSelect&&selectedKey===radio.value;
-      radio.setAttribute('aria-label',[v.name,size,validPrice?v.price.toLocaleString('ja-JP')+'円':'価格未設定',status].filter(Boolean).join('、'));
-      const choose=document.createElement('span');choose.textContent=canSelect?'この規格を選ぶ':'この規格は受付していません';label.append(radio,choose);body.append(label);
+      radio.setAttribute('aria-label',[v.name,validPrice?v.price.toLocaleString('ja-JP')+'円':'価格未設定',status].filter(Boolean).join('、'));
+      const choose=document.createElement('span');choose.textContent=canSelect?'この商品を選ぶ':'この商品は受付していません';label.append(radio,choose);body.append(label);
       const action=document.createElement('button');action.type='button';action.disabled=true;action.className='tfg-variant-action';action.textContent=status==='今季終了'?'今季の販売は終了しました':status==='販売準備中'?'販売開始までお待ちください':status==='予約受付中'?'オンライン予約は受付準備中です':'オンライン注文は受付準備中です';body.append(action);
-      article.append(body);host.append(article);choices.push({radio,article,name:v.name,size,price:v.price});
+      article.append(body);host.append(article);choices.push({radio,article,name:v.name,price:v.price});
      });
      let selection=card.querySelector('[data-selected-variant]');if(!selection){selection=document.createElement('p');selection.dataset.selectedVariant='';selection.className='tfg-variant-selection';host.after(selection)}
-     const updateSelection=()=>{const selected=choices.find(c=>c.radio.checked&&!c.radio.disabled);host.dataset.selectedKey=selected?.radio.value||'';choices.forEach(c=>c.article.classList.toggle('is-selected',c===selected));selection.textContent=selected?'選択中：'+[selected.name,selected.size,selected.price.toLocaleString('ja-JP')+'円（税込・送料別）'].filter(Boolean).join(' ／ ')+'。オンライン受付は準備中です。':choices.some(c=>!c.radio.disabled)?'規格を選ぶと、内容量・価格をこちらで確認できます。オンライン受付は準備中です。':'現在、お申し込みいただける規格はありません。次の旬をお待ちください。'};
+     const updateSelection=()=>{const selected=choices.find(c=>c.radio.checked&&!c.radio.disabled);host.dataset.selectedKey=selected?.radio.value||'';choices.forEach(c=>c.article.classList.toggle('is-selected',c===selected));selection.textContent=selected?'選択中：'+[selected.name,selected.price.toLocaleString('ja-JP')+'円（税込・送料別）'].filter(Boolean).join(' ／ ')+'。オンライン受付は準備中です。':choices.some(c=>!c.radio.disabled)?'商品を選ぶと、商品名・価格をこちらで確認できます。オンライン受付は準備中です。':'現在、お申し込みいただける商品はありません。次の旬をお待ちください。'};
      choices.forEach(c=>c.radio.addEventListener('change',updateSelection));updateSelection();
     }
    }

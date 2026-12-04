@@ -10,13 +10,10 @@
       "variants": [
         {
           "id": "5da5bdd1-e472-4a13-a93b-6cfef2dde76e",
-          "name": "佐藤錦1kg",
-          "weight": "約1kg　1箱",
+          "name": "佐藤錦1kg 1箱",
           "price": 7000,
           "status": "今季終了",
           "shipping": "6月中旬〜",
-          "variety": "",
-          "quantity": "",
           "storage": "",
           "gift": ""
         },
@@ -25,9 +22,6 @@
           "status": "今季終了",
           "name": "紅秀峰1kg",
           "price": 7000,
-          "variety": "",
-          "weight": "",
-          "quantity": "",
           "shipping": "",
           "storage": "",
           "gift": ""
@@ -44,13 +38,10 @@
       "variants": [
         {
           "id": "b0cc3e5f-0b43-4dee-bc25-68b977cb2289",
-          "name": "贈答用（表示見本）",
-          "weight": "約1kg　1箱",
+          "name": "贈答用（表示見本） 約1kg 1箱",
           "price": 3500,
           "status": "今季終了",
           "shipping": "8月上旬〜",
-          "variety": "",
-          "quantity": "",
           "storage": "",
           "gift": ""
         }
@@ -66,13 +57,10 @@
       "variants": [
         {
           "id": "35f143a0-142b-4139-9223-4131676b2c4c",
-          "name": "贈答用（表示見本）",
-          "weight": "約1kg",
+          "name": "贈答用（表示見本） シャインマスカット 約1kg 1箱",
           "price": 3500,
           "status": "販売中",
           "shipping": "9月下旬〜10月上旬",
-          "variety": "シャインマスカット",
-          "quantity": "1箱",
           "storage": "",
           "gift": ""
         }
@@ -88,13 +76,10 @@
       "variants": [
         {
           "id": "54d0ffe7-4509-43e4-9866-90436e10d71a",
-          "name": "贈答用（表示見本）",
-          "weight": "約1kg　1箱",
+          "name": "贈答用（表示見本） 約1kg 1箱",
           "price": 3500,
           "status": "販売中",
           "shipping": "11月上旬〜",
-          "variety": "",
-          "quantity": "",
           "storage": "",
           "gift": ""
         }
