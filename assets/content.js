@@ -30,9 +30,9 @@
    const badge=card.querySelector('.tfg-stock-badge');if(badge){text(badge,p.status);badge.classList.toggle('tfg-stock-open',open)}
    const photo=card.querySelector('.tfg-card-art img,.tfg-detail-photo img');if(photo&&imageURL(p.image)){photo.src=imageURL(p.image);photo.alt=p.name}
    const bg=card.querySelector('.tfg-product-photo');if(bg&&imageURL(p.image))bg.style.backgroundImage='url("'+imageURL(p.image)+'")';
-   if(card.matches('.tfg-product-card')&&!badge){const b=document.createElement('p');b.className='tfg-stock-badge';text(b,p.status);card.querySelector('.tfg-product-body').prepend(b)}
+   if(card.matches('.tfg-product-card')&&!badge){const b=document.createElement('p');b.className='tfg-stock-badge';b.classList.toggle('tfg-stock-open',open);text(b,p.status);card.querySelector('.tfg-product-body').prepend(b)}
    if(card.matches('.tfg-product-card')&&Array.isArray(p.variants)){
-    const specs=card.querySelector('.tfg-category-specs');if(specs){specs.replaceChildren();const names=document.createElement('span');names.textContent=p.variants.length?p.variants.map(v=>v.name).join(' ／ '):'規格は準備中です';const price=document.createElement('strong');const prices=p.variants.map(v=>v.price).filter(n=>Number.isSafeInteger(n)&&n>=0);price.textContent=prices.length?'税込 '+Math.min(...prices).toLocaleString('ja-JP')+'円'+(new Set(prices).size>1?'〜':'')+'（送料別）':'価格は準備中です';specs.append(names,price)}
+    const specs=card.querySelector('.tfg-category-specs');if(specs){specs.replaceChildren();const names=document.createElement('span');names.textContent=p.variants.length?p.variants.map(v=>v.name).join(' ／ '):'規格は準備中です';const price=document.createElement('strong');const prices=p.variants.map(v=>v.price).filter(n=>Number.isSafeInteger(n)&&n>=0);if(prices.length){const tax=document.createElement('small');tax.textContent='税込';const amount=document.createElement('span');amount.className='tfg-category-amount';amount.textContent=Math.min(...prices).toLocaleString('ja-JP')+'円'+(new Set(prices).size>1?'〜':'');const shipping=document.createElement('small');shipping.textContent='（送料別）';price.append(tax,amount,shipping)}else price.textContent='価格は準備中です';specs.append(names,price)}
     const link=card.querySelector('.tfg-product-body>a');if(link)link.textContent=p.name+'の詳細・価格を見る →';
    }
    if(card.matches('main')&&Array.isArray(p.variants)){

@@ -7,3 +7,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.tfg-site .tfg-product-
 
 .tfg-site .tfg-variant-card[data-sale-status="販売中"] .tfg-variant-status,.tfg-site .tfg-variant-card[data-sale-status="予約受付中"] .tfg-variant-status{border-color:#BFA77D;color:#E4CFAC;font-weight:400}.tfg-site .tfg-variant-card[data-sale-status="今季終了"] .tfg-variant-status{border-color:#ffffff35;color:#C0C5BB}.tfg-site .tfg-demo-label{color:var(--premium-muted);font-size:12px;line-height:1.8;opacity:1}
 
+/* Explicit contrast on pale surfaces; never inherit the dark-theme text color. */
+.tfg-site .tfg-category-specs{background:#F5F4EB;border:1px solid #DCE1D5;border-radius:3px;padding:16px 18px;color:#1B3B2B}
+.tfg-site .tfg-category-specs :is(span,strong,small){color:#1B3B2B;opacity:1}
+.tfg-site .tfg-category-specs>span{display:block;font-size:13px;line-height:1.8;font-weight:500}
+.tfg-site .tfg-category-specs strong{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;margin-top:8px;font-size:15px;line-height:1.65;font-weight:600;color:#1B3B2B}
+.tfg-site .tfg-category-specs strong .tfg-category-amount{display:inline;font-size:clamp(22px,5.8vw,26px);line-height:1.5;font-weight:700;letter-spacing:.015em;font-variant-numeric:tabular-nums}
+.tfg-site .tfg-category-specs strong small{font-size:11px;line-height:1.6;font-weight:400}
+.tfg-site .tfg-product-body>b>span,.tfg-site .tfg-detail-season{display:inline-block;background:#F5F4EB;color:#1B3B2B;border:1px solid #DCE1D5;border-radius:99px;padding:5px 11px;font-size:11px;line-height:1.7;font-weight:500;opacity:1}
+.tfg-site .tfg-stock-badge,.tfg-site .tfg-product-body>.tfg-stock-badge,.tfg-site .tfg-unified-fruits .tfg-card>.tfg-stock-badge{display:inline-block;align-self:flex-start;width:fit-content;max-width:100%;min-height:0;flex:none;border-radius:99px;margin:0 0 12px;padding:5px 12px;line-height:1.5;font-size:11px;font-weight:500;letter-spacing:.035em;background:#E5E8E0;color:#344336;border:1px solid transparent}
+.tfg-site .tfg-stock-badge.tfg-stock-open,.tfg-site .tfg-product-body>.tfg-stock-badge.tfg-stock-open,.tfg-site .tfg-unified-fruits .tfg-card>.tfg-stock-badge.tfg-stock-open{background:#D8C39E;color:#1B3B2B;border-color:#D8C39E;font-weight:600}
+.tfg-site .tfg-variant-card[data-sale-status="販売中"] .tfg-variant-status,.tfg-site .tfg-variant-card[data-sale-status="予約受付中"] .tfg-variant-status{display:inline-block;align-self:flex-start;width:fit-content;max-width:100%;min-height:0;background:#D8C39E;color:#1B3B2B;border:1px solid #D8C39E;border-radius:99px;padding:5px 12px;line-height:1.5;font-size:11px;font-weight:600}
+@media(max-width:620px){.tfg-site .tfg-category-specs{padding:15px 16px}.tfg-site .tfg-product-body>b{gap:10px;flex-wrap:wrap}.tfg-site .tfg-stock-badge,.tfg-site .tfg-product-body>.tfg-stock-badge{margin-bottom:12px}.tfg-site .tfg-category-specs strong{gap:4px}}
+
