@@ -59,7 +59,7 @@ async function legacyVariants(product){
  if(Array.isArray(product.variants))return product.variants;
  const r=await fetch('/product-'+encodeURIComponent(product.id)+'.html');if(!r.ok)throw Error('既存の規格を読み込めませんでした。再度お試しください。');
  const doc=new DOMParser().parseFromString(await r.text(),'text/html');
- return [...doc.querySelectorAll('.tfg-variant-card')].map((card)=>({id:crypto.randomUUID(),name:card.querySelector('h3')?.textContent||'',weight:card.querySelector('div>p')?.textContent||'',price:Number((card.querySelector('strong')?.textContent||'').replace(/[^0-9]/g,'')),status:card.querySelector('.tfg-variant-status')?.textContent||product.status,shipping:card.querySelector('.tfg-variant-info')?.textContent.replace(/^発送時期：/,'')||''}));
+ return [...doc.querySelectorAll('.tfg-variant-card')].map(card=>{const paragraphs=[...card.querySelectorAll('div>p')];const size=paragraphs.find(p=>!p.className)?.textContent||'';return {id:crypto.randomUUID(),name:card.querySelector('h3')?.textContent||'',variety:card.querySelector('.tfg-cultivar-label')?.textContent||'',weight:size,price:Number((card.querySelector('strong')?.textContent||'').replace(/[^0-9]/g,'')),status:card.querySelector('.tfg-variant-status')?.textContent||product.status,shipping:paragraphs.find(p=>/^発送時期[：:]/.test(p.textContent))?.textContent.replace(/^発送時期[：:]/,'')||''}});
 }
 async function render(next){if(dirty&&!confirm('保存していない内容があります。画面を切り替えますか？'))return;
  view=next;say('読み込んでいます…');fields.replaceChildren();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===view)));form.hidden=true;document.querySelectorAll('[data-view]').forEach(b=>b.disabled=true);
