@@ -64,3 +64,5 @@ document.addEventListener('DOMContentLoaded',()=>{
  document.querySelector('#tfg-copy-buyer')?.addEventListener('click',()=>{for(const [source,target] of [['name','recipient'],['phone','recipient_phone'],['billing_zip','zip'],['billing_pref','pref'],['billing_address','address']])form.elements[target].value=form.elements[source].value;update();});
  update();
 })();
+
+document.addEventListener('DOMContentLoaded',()=>{document.querySelectorAll('.tfg-unified-fruits').forEach(section=>{const buttons=section.querySelectorAll('[data-shop-filter]');buttons.forEach(button=>button.addEventListener('click',()=>{const available=button.dataset.shopFilter==='available';buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));let count=0;section.querySelectorAll('[data-tfg-product]').forEach(card=>{card.hidden=available&&card.dataset.available!=='1';if(!card.hidden)count++});section.querySelector('.tfg-filter-empty').hidden=count>0}));});});

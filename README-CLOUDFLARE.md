@@ -4,12 +4,12 @@
 見本の注文画面は送信されません。実注文・決済・FAX取込はWordPress側の機能であり、この更新機能には含みません。
 
 ## 初期設定（制作担当者が一度行う）
-1. このソースを yohaku1228/takiguchi-demo のmainに保存する。
+1. このソースを yohaku1228/takiguchi-fruit-garden のmainに保存する。
 2. Cloudflare PagesでGitHubリポジトリを連携する。ビルド `npm run build`、出力 `dist`、Node 22以上。
 3. Pages名は `takiguchi-fruit-garden` を候補にする。利用可否は作成時に確認。
 4. CloudflareのSecretsに `ADMIN_PASSWORD`（ランダム16文字以上）、`SESSION_SECRET`（ランダム32文字以上）、`GITHUB_TOKEN` を設定する。
 5. GitHubのfine-grained tokenはこのリポジトリだけを対象に、Contents read/writeを付ける。有効期限・定期更新を管理する。トークンをチャットやGitHubへ貼らない。
-6. 任意変数 `GITHUB_REPO=yohaku1228/takiguchi-demo`、`GITHUB_BRANCH=main`。シークレット設定後に再デプロイ。
+6. 任意変数 `GITHUB_REPO=yohaku1228/takiguchi-fruit-garden`、`GITHUB_BRANCH=main`。シークレット設定後に再デプロイ。
 7. 管理ページは `https://公開ホスト/admin/`。パスワードでログイン。
 8. 公開前に、ログイン・写真アップロード・文章保存・別端末反映・下書き非公開を実アカウントで確認する。
 

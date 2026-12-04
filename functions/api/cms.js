@@ -5,8 +5,8 @@ const bytes64=s=>btoa(unescape(encodeURIComponent(s)));
 export async function onRequest({request,env}){
  if(!await authorized(request,env))return json({error:'ログインし直してください。'},401);
  if(!env.GITHUB_TOKEN)return json({error:'GitHub保存先の初期設定が必要です。'},503);
- const repo=env.GITHUB_REPO||'yohaku1228/takiguchi-demo';if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return json({error:'保存先の設定が不正です。'},503);
- const branch=env.GITHUB_BRANCH||'main';
+ const repo=(env.GITHUB_REPO||'yohaku1228/takiguchi-fruit-garden').trim();if(!/^[\w.-]+\/[\w.-]+$/.test(repo))return json({error:'保存先の設定が不正です。'},503);
+ const branch=(env.GITHUB_BRANCH||'main').trim();
  const api=async(path,init={})=>fetch('https://api.github.com/repos/'+repo+'/contents/'+path,{...init,headers:{'Authorization':'Bearer '+env.GITHUB_TOKEN,'Accept':'application/vnd.github+json','User-Agent':'Takiguchi-CMS','Content-Type':'application/json',...init.headers}});
  const u=new URL(request.url),path=u.searchParams.get('path');
  try{
